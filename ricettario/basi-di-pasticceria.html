@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Basi di Pasticceria — Ricettario Professionale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #1a1f1c;
+    --muted: #5a635c;
+    --paper: #f4f6f2;
+    --page: #ffffff;
+    --line: #d5ddd4;
+    --accent: #2f5d50;
+    --accent-soft: #e7efe9;
+    --gold: #b08d57;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Source Sans 3", system-ui, sans-serif;
+    color: var(--ink);
+    background: #cfd6cf;
+    line-height: 1.55;
+    font-size: 11.5pt;
+  }
+
+  .book {
+    width: 210mm;
+    margin: 0 auto;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    background: var(--page);
+    padding: 18mm 18mm 20mm;
+    position: relative;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .page::after {
+    content: attr(data-folio);
+    position: absolute;
+    bottom: 10mm;
+    right: 18mm;
+    font-size: 9pt;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .page.cover::after,
+  .page.blank::after { content: none; }
+
+  h1, h2, h3, .display {
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-size: 9pt;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--line);
+    border: 0;
+    margin: 14px 0 18px;
+  }
+
+  .cover {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(176,141,87,0.18), transparent 36%),
+      linear-gradient(160deg, #18352d 0%, #244a40 48%, #132821 100%);
+    color: #f7f4ec;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24mm 20mm;
+  }
+
+  .cover .brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10pt;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .cover .badge {
+    border: 1px solid rgba(247,244,236,0.35);
+    padding: 8px 12px;
+    border-radius: 999px;
+  }
+
+  .cover-title {
+    margin-top: 42mm;
+  }
+
+  .cover-title h1 {
+    font-size: 54pt;
+    letter-spacing: -0.02em;
+    max-width: 9ch;
+  }
+
+  .cover-title p {
+    margin-top: 18px;
+    max-width: 34ch;
+    font-size: 14pt;
+    color: rgba(247,244,236,0.86);
+  }
+
+  .cover-footer {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 18px;
+    border-top: 1px solid rgba(247,244,236,0.25);
+    padding-top: 18px;
+    font-size: 10.5pt;
+  }
+
+  .meta-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    padding: 14px 16px;
+    border-radius: 10px;
+  }
+
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .toc li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px dotted var(--line);
+  }
+
+  .toc .num {
+    width: 28px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .toc .dots {
+    flex: 1;
+    border-bottom: 1px dotted var(--line);
+    transform: translateY(-4px);
+  }
+
+  .toc .page-num { color: var(--muted); min-width: 18px; text-align: right; }
+
+  .recipe-head {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+    margin-bottom: 8px;
+  }
+
+  .recipe-head h2 {
+    font-size: 28pt;
+    margin-top: 8px;
+  }
+
+  .facts {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .facts dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    margin: 0;
+  }
+
+  .facts dt {
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .facts dd {
+    margin: 2px 0 0;
+    font-weight: 700;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 18px;
+    margin-top: 8px;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #fff;
+  }
+
+  .panel h3 {
+    font-size: 13pt;
+    margin-bottom: 10px;
+    color: var(--accent);
+  }
+
+  .ingredients {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ingredients li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ingredients li:last-child { border-bottom: 0; }
+  .qty { font-weight: 700; white-space: nowrap; }
+
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 12px 34px;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10pt;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .note {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--gold);
+    background: #fbf8f1;
+    border-radius: 0 10px 10px 0;
+    font-size: 10.5pt;
+  }
+
+  .note strong { color: var(--accent); }
+
+  .section-intro h2 {
+    font-size: 32pt;
+    margin: 10px 0 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--paper);
+    min-height: 110px;
+  }
+
+  .card h3 { font-size: 13pt; margin-bottom: 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 10.5pt; }
+
+  .license {
+    margin-top: 24px;
+    padding: 16px;
+    border: 1px dashed var(--gold);
+    border-radius: 12px;
+    background: #fcfaf5;
+  }
+
+  .footer-line {
+    position: absolute;
+    left: 18mm;
+    right: 18mm;
+    bottom: 16mm;
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 9pt;
+  }
+
+  .page.cover .footer-line { display: none; }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .book { width: auto; }
+    .page {
+      box-shadow: none;
+      margin: 0;
+      page-break-after: always;
+    }
+  }
+
+  @media screen {
+    .book { padding: 24px 0 48px; }
+    .page {
+      margin: 0 auto 18px;
+      box-shadow: 0 18px 40px rgba(20, 30, 24, 0.18);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="book">
+
+  <!-- 1 COVER -->
+  <section class="page cover" data-folio="">
+    <div class="brand">
+      <span>Atelier Dolce Base</span>
+      <span class="badge">Edizione Digitale 2026</span>
+    </div>
+    <div class="cover-title">
+      <div class="kicker" style="color:#d7c39a;">Ricettario Professionale</div>
+      <h1>Basi di Pasticceria</h1>
+      <p>Le fondamenta essenziali per torte, monoporzioni, bigné e dessert da laboratorio o home bakery.</p>
+    </div>
+    <div class="cover-footer">
+      <div>
+        <strong>12 ricette base</strong><br />
+        Formule bilanciate, dosi chiare, note tecniche e indicazioni di conservazione.
+      </div>
+      <div style="text-align:right;">
+        Pronto alla vendita digitale<br />
+        Formato A4 · PDF stampabile
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 COPYRIGHT -->
+  <section class="page" data-folio="02">
+    <div class="kicker">Informazioni sul prodotto</div>
+    <h2 style="font-size:28pt;margin-top:8px;">Licenza di rivendita digitale</h2>
+    <hr class="rule" />
+    <p>Questo ricettario è pensato come prodotto digitale già impaginato: copertina, indice, schede ricetta e pagine tecniche in formato A4.</p>
+    <div class="license">
+      <h3 style="margin-bottom:8px;">Cosa puoi fare subito</h3>
+      <ul>
+        <li>Venderlo online come PDF (Gumroad, Etsy, Shopify, sito personale)</li>
+        <li>Offrirlo come lead magnet o bonus in un corso di pasticceria</li>
+        <li>Stampare copie personali o da laboratorio</li>
+      </ul>
+      <p style="margin:12px 0 0;"><strong>Nota:</strong> personalizza nome brand, logo e prezzo prima della pubblicazione. Le ricette sono formule base originali di uso professionale comune.</p>
+    </div>
+    <div class="grid-3" style="margin-top:22px;">
+      <div class="card"><h3>Livello</h3><p>Base → intermedio. Ideale per chi vuole standardizzare le preparazioni.</p></div>
+      <div class="card"><h3>Rese</h3><p>Dosi da laboratorio piccolo / home bakery, facilmente raddoppiabili.</p></div>
+      <div class="card"><h3>Focus</h3><p>Solo basi: impasti, creme, meringhe, ganache, bagne e frangipane.</p></div>
+    </div>
+    <div class="meta-box" style="margin-top:22px;">
+      <strong>Consiglio vendita:</strong> prezzo suggerito 9–19 € · titolo store “Basi di Pasticceria — 12 Ricette Professionali Impaginate”.
+    </div>
+  </section>
+
+  <!-- 3 INDICE -->
+  <section class="page toc" data-folio="03">
+    <div class="kicker">Sommario</div>
+    <h2 style="font-size:32pt;margin:8px 0 18px;">Indice</h2>
+    <ol>
+      <li><span class="num">01</span><span>Come usare questo ricettario</span><span class="dots"></span><span class="page-num">04</span></li>
+      <li><span class="num">02</span><span>Pasta frolla</span><span class="dots"></span><span class="page-num">05</span></li>
+      <li><span class="num">03</span><span>Pasta brisée</span><span class="dots"></span><span class="page-num">06</span></li>
+      <li><span class="num">04</span><span>Pasta bigné</span><span class="dots"></span><span class="page-num">07</span></li>
+      <li><span class="num">05</span><span>Pan di Spagna</span><span class="dots"></span><span class="page-num">08</span></li>
+      <li><span class="num">06</span><span>Genoise</span><span class="dots"></span><span class="page-num">09</span></li>
+      <li><span class="num">07</span><span>Crema pasticcera</span><span class="dots"></span><span class="page-num">10</span></li>
+      <li><span class="num">08</span><span>Crema al burro</span><span class="dots"></span><span class="page-num">11</span></li>
+      <li><span class="num">09</span><span>Ganache al cioccolato</span><span class="dots"></span><span class="page-num">12</span></li>
+      <li><span class="num">10</span><span>Meringa francese</span><span class="dots"></span><span class="page-num">13</span></li>
+      <li><span class="num">11</span><span>Meringa italiana</span><span class="dots"></span><span class="page-num">14</span></li>
+      <li><span class="num">12</span><span>Frangipane</span><span class="dots"></span><span class="page-num">15</span></li>
+      <li><span class="num">13</span><span>Sciroppo e bagna</span><span class="dots"></span><span class="page-num">16</span></li>
+      <li><span class="num">14</span><span>Tabelle rapide e conservazione</span><span class="dots"></span><span class="page-num">17</span></li>
+    </ol>
+  </section>
+
+  <!-- 4 INTRO -->
+  <section class="page section-intro" data-folio="04">
+    <div class="kicker">Metodo</div>
+    <h2>Come usare questo ricettario</h2>
+    <hr class="rule" />
+    <p>Ogni scheda è autonoma: ingredienti, procedimento, resa e note tecniche. Lavora sempre in grammi. Pesa tutto, anche i liquidi.</p>
+    <div class="grid-3">
+      <div class="card"><h3>1. Mise en place</h3><p>Prepara stampi, teglie e ingredienti a temperatura corretta prima di iniziare.</p></div>
+      <div class="card"><h3>2. Bilanciamento</h3><p>Non cambiare più di un parametro per volta quando testi una variante.</p></div>
+      <div class="card"><h3>3. Conservazione</h3><p>Segui i tempi indicati: le basi sono stabili solo se stoccate correttamente.</p></div>
+    </div>
+    <div class="note" style="margin-top:22px;">
+      <strong>Regola d’oro:</strong> burro a 18–20 °C per frolle e creme al burro; uova a temperatura ambiente per pan di Spagna e genoise; cioccolato fuso a 40–45 °C per ganache.
+    </div>
+    <div class="two-col" style="margin-top:20px;">
+      <div class="panel">
+        <h3>Attrezzatura minima</h3>
+        <ul>
+          <li>Bilancia di precisione</li>
+          <li>Planetaria o sbattitore</li>
+          <li>Termometro da cucina</li>
+          <li>Spatole e mattarello</li>
+          <li>Teglie e stampi forati</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Errori da evitare</h3>
+        <ul>
+          <li>Lavorare troppo la frolla</li>
+          <li>Aprire il forno nei primi 15 minuti dei bigné</li>
+          <li>Versare latte bollente tutto insieme in pasticcera</li>
+          <li>Montare albumi con tracce di grasso</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 PASTA FROLLA -->
+  <section class="page" data-folio="05">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Impasto base 01</div>
+        <h2>Pasta frolla</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Versatile, friabile, ideale per crostate e biscotti.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>600 g</dd></div>
+          <div><dt>Tempo</dt><dd>20 min + riposo</dd></div>
+          <div><dt>Difficoltà</dt><dd>Base</dd></div>
+          <div><dt>Cottura</dt><dd>170 °C / 18–22 min</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Farina 00</span><span class="qty">300 g</span></li>
+          <li><span>Burro freddo a pezzi</span><span class="qty">150 g</span></li>
+          <li><span>Zucchero a velo</span><span class="qty">100 g</span></li>
+          <li><span>Uova intere</span><span class="qty">50 g</span></li>
+          <li><span>Tuorli</span><span class="qty">20 g</span></li>
+          <li><span>Sale fino</span><span class="qty">2 g</span></li>
+          <li><span>Vaniglia o scorza limone</span><span class="qty">q.b.</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Sabbia velocemente farina e burro fino a ottenere un composto granuloso.</li>
+          <li>Aggiungi zucchero a velo, sale e aromi. Mescola poco.</li>
+          <li>Inserisci uova e tuorli. Compatta senza elastificare.</li>
+          <li>Stendi tra due fogli, riposa in frigo 2 ore (meglio overnight).</li>
+          <li>Fodera lo stampo, buca il fondo e cuoci a 170 °C.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Nota tecnica:</strong> per fondo cieco, cuoci 12 minuti con pesi + 8–10 minuti senza. Spessore consigliato: 3 mm.</div>
+  </section>
+
+  <!-- 6 PASTA BRISEE -->
+  <section class="page" data-folio="06">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Impasto base 02</div>
+        <h2>Pasta brisée</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Salata-neutra, croccante, perfetta per quiche e tartellette.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>550 g</dd></div>
+          <div><dt>Tempo</dt><dd>15 min + riposo</dd></div>
+          <div><dt>Difficoltà</dt><dd>Base</dd></div>
+          <div><dt>Cottura</dt><dd>180 °C / 20–25 min</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Farina 00</span><span class="qty">300 g</span></li>
+          <li><span>Burro freddo</span><span class="qty">150 g</span></li>
+          <li><span>Acqua ghiacciata</span><span class="qty">80 g</span></li>
+          <li><span>Sale</span><span class="qty">5 g</span></li>
+          <li><span>Zucchero (opzionale)</span><span class="qty">5 g</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Miscela farina, sale e zucchero.</li>
+          <li>Incorpora il burro a pezzetti lasciando qualche scaglia visibile.</li>
+          <li>Aggiungi l’acqua poco per volta fino a legare.</li>
+          <li>Forma un panetto, avvolgi e riposa 1–2 ore in frigo.</li>
+          <li>Stendi a 2–3 mm e cuoci secondo il ripieno.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Nota tecnica:</strong> più l’acqua resta fredda, più la pasta resta croccante. Non impastare oltre il punto di legatura.</div>
+  </section>
+
+  <!-- 7 CHOUX -->
+  <section class="page" data-folio="07">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Impasto base 03</div>
+        <h2>Pasta bigné</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">La base di bigné, éclairs e profiteroles.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>~30 pezzi</dd></div>
+          <div><dt>Tempo</dt><dd>35 min</dd></div>
+          <div><dt>Difficoltà</dt><dd>Intermedia</dd></div>
+          <div><dt>Cottura</dt><dd>180→160 °C</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Acqua</span><span class="qty">125 g</span></li>
+          <li><span>Latte intero</span><span class="qty">125 g</span></li>
+          <li><span>Burro</span><span class="qty">100 g</span></li>
+          <li><span>Sale</span><span class="qty">3 g</span></li>
+          <li><span>Zucchero</span><span class="qty">5 g</span></li>
+          <li><span>Farina 00</span><span class="qty">150 g</span></li>
+          <li><span>Uova</span><span class="qty">220–240 g</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Porta a bollore acqua, latte, burro, sale e zucchero.</li>
+          <li>Aggiungi tutta la farina e cuoci 2–3 minuti fino a film sul fondo.</li>
+          <li>Trasferisci in planetaria e raffredda a ~60 °C.</li>
+          <li>Incorpora le uova a filo fino a nastro morbido a V.</li>
+          <li>Dosare con sac à poche. Cuoci 15 min a 180 °C + 20 min a 160 °C.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Nota tecnica:</strong> la consistenza corretta forma un triangolo morbido sulla spatola. Troppo uovo = collasso; troppo poco = poco sviluppo.</div>
+  </section>
+
+  <!-- 8 PAN DI SPAGNA -->
+  <section class="page" data-folio="08">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Soffice base 04</div>
+        <h2>Pan di Spagna</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Struttura elastica per torte da farcire.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Stampo</dt><dd>Ø 20–22 cm</dd></div>
+          <div><dt>Tempo</dt><dd>40 min</dd></div>
+          <div><dt>Difficoltà</dt><dd>Base</dd></div>
+          <div><dt>Cottura</dt><dd>170 °C / 30–35 min</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Uova intere</span><span class="qty">250 g</span></li>
+          <li><span>Zucchero semolato</span><span class="qty">150 g</span></li>
+          <li><span>Farina 00</span><span class="qty">150 g</span></li>
+          <li><span>Sale</span><span class="qty">1 g</span></li>
+          <li><span>Vaniglia</span><span class="qty">q.b.</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Monta uova e zucchero a 40–45 °C fino a nastro chiaro e stabile.</li>
+          <li>Setaccia la farina con il sale.</li>
+          <li>Incorpora la farina a mano con movimenti dal basso verso l’alto.</li>
+          <li>Versa in stampo imburrato e infarinato (o carta forno).</li>
+          <li>Cuoci senza aprire il forno. Sforma tiepido su griglia.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Nota tecnica:</strong> il nastro deve cadere formando un nastro continuo per 2–3 secondi. Se smonta, la struttura sarà bassa.</div>
+  </section>
+
+  <!-- 9 GENOISE -->
+  <section class="page" data-folio="09">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Soffice base 05</div>
+        <h2>Genoise</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Più ricca del pan di Spagna grazie al burro fuso.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Stampo</dt><dd>Ø 20 cm</dd></div>
+          <div><dt>Tempo</dt><dd>45 min</dd></div>
+          <div><dt>Difficoltà</dt><dd>Intermedia</dd></div>
+          <div><dt>Cottura</dt><dd>170 °C / 25–30 min</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Uova</span><span class="qty">200 g</span></li>
+          <li><span>Zucchero</span><span class="qty">120 g</span></li>
+          <li><span>Farina 00</span><span class="qty">120 g</span></li>
+          <li><span>Burro fuso tiepido</span><span class="qty">40 g</span></li>
+          <li><span>Sale</span><span class="qty">1 g</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Monta uova e zucchero a bagno maria e poi a freddo fino a nastro.</li>
+          <li>Incorpora la farina setacciata delicateamente.</li>
+          <li>Prendi una parte d’impasto e stempera il burro fuso.</li>
+          <li>Rimescola il tutto senza smontare.</li>
+          <li>Cuoci e raffredda completamente prima di farcire.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Nota tecnica:</strong> il burro deve essere tiepido (non caldo) altrimenti sgonfia il montato. Ideale per torte moderne e entremets.</div>
+  </section>
+
+  <!-- 10 CREMA PASTICCERA -->
+  <section class="page" data-folio="10">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Crema base 06</div>
+        <h2>Crema pasticcera</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">La madre di quasi tutte le creme da pasticceria.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>700 g circa</dd></div>
+          <div><dt>Tempo</dt><dd>25 min</dd></div>
+          <div><dt>Difficoltà</dt><dd>Base</dd></div>
+          <div><dt>Conservazione</dt><dd>48 h in frigo</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Latte intero</span><span class="qty">500 g</span></li>
+          <li><span>Tuorli</span><span class="qty">100 g</span></li>
+          <li><span>Zucchero</span><span class="qty">100 g</span></li>
+          <li><span>Amido di mais</span><span class="qty">40 g</span></li>
+          <li><span>Bacca di vaniglia</span><span class="qty">1</span></li>
+          <li><span>Burro (a fine cottura)</span><span class="qty">30 g</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Scalda il latte con la vaniglia.</li>
+          <li>Sbatti tuorli, zucchero e amido fino a crema chiara.</li>
+          <li>Versa 1/3 del latte caldo, mescola, poi riporta sul fuoco.</li>
+          <li>Cuoci mescolando fino a bollore pieno per 1 minuto.</li>
+          <li>Fuori dal fuoco aggiungi il burro. Raffredda a contatto.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Varianti rapide:</strong> + panna montata = diplomatica · + burro montato = mousseline · + cioccolato = pasticcera al cacao.</div>
+  </section>
+
+  <!-- 11 CREMA AL BURRO -->
+  <section class="page" data-folio="11">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Crema base 07</div>
+        <h2>Crema al burro</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Versione con meringa italiana: stabile e setosa.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>650 g</dd></div>
+          <div><dt>Tempo</dt><dd>30 min</dd></div>
+          <div><dt>Difficoltà</dt><dd>Intermedia</dd></div>
+          <div><dt>Uso</dt><dd>Copertura e farcia</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Albumi</span><span class="qty">90 g</span></li>
+          <li><span>Zucchero</span><span class="qty">180 g</span></li>
+          <li><span>Acqua</span><span class="qty">45 g</span></li>
+          <li><span>Burro morbido</span><span class="qty">300 g</span></li>
+          <li><span>Sale</span><span class="qty">1 g</span></li>
+          <li><span>Vaniglia</span><span class="qty">q.b.</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Cuoci zucchero e acqua a 118 °C.</li>
+          <li>Versa sugli albumi semi-montati a filo, monta fino a tiepido.</li>
+          <li>Aggiungi il burro a pezzi quando la meringa è sotto i 30 °C.</li>
+          <li>Monta fino a crema liscia e lucida.</li>
+          <li>Aromatizza e usa subito, oppure conserva in frigo.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Se si spezza:</strong> continua a montare a velocità media; se resta liquida, raffredda qualche minuto e riprendi.</div>
+  </section>
+
+  <!-- 12 GANACHE -->
+  <section class="page" data-folio="12">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Crema base 08</div>
+        <h2>Ganache al cioccolato</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Rapporto base 1:1 per glassare e farcire.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>500 g</dd></div>
+          <div><dt>Tempo</dt><dd>15 min + riposo</dd></div>
+          <div><dt>Difficoltà</dt><dd>Base</dd></div>
+          <div><dt>Texture</dt><dd>Lucida e cremosa</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Cioccolato fondente 55–60%</span><span class="qty">250 g</span></li>
+          <li><span>Panna fresca 35%</span><span class="qty">250 g</span></li>
+          <li><span>Burro (opzionale)</span><span class="qty">30 g</span></li>
+          <li><span>Sale in fiocchi</span><span class="qty">1 g</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Trita finemente il cioccolato.</li>
+          <li>Porta la panna quasi a bollore e versa sul cioccolato.</li>
+          <li>Lascia riposare 2 minuti, poi emulsionare dal centro.</li>
+          <li>Aggiungi burro e sale a 35–40 °C.</li>
+          <li>Usa fluida per glassare, o raffreddata per farcire.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Rapporti utili:</strong> glassa fluida 1:1 · farcia ferma 1,5 cioccolato : 1 panna · latte 1:1,5 / 1:2.</div>
+  </section>
+
+  <!-- 13 MERINGA FRANCESE -->
+  <section class="page" data-folio="13">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Meringa base 09</div>
+        <h2>Meringa francese</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Secca, leggera, perfetta per gusci e decorazioni.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>~40 pezzi</dd></div>
+          <div><dt>Tempo</dt><dd>20 min + cottura</dd></div>
+          <div><dt>Difficoltà</dt><dd>Base</dd></div>
+          <div><dt>Cottura</dt><dd>90 °C / 90–120 min</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Albumi</span><span class="qty">100 g</span></li>
+          <li><span>Zucchero semolato</span><span class="qty">200 g</span></li>
+          <li><span>Sale</span><span class="qty">1 g</span></li>
+          <li><span>Succo di limone</span><span class="qty">2 g</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Inizia a montare gli albumi con sale e limone.</li>
+          <li>Aggiungi lo zucchero in 3 riprese fino a picchi fermi e lucidi.</li>
+          <li>Dosare su teglia con carta forno.</li>
+          <li>Cuoci a bassa temperatura fino a asciutta.</li>
+          <li>Spegni e lascia raffreddare in forno semi-aperto.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Rapporto classico:</strong> 1 parte albumi : 2 parti zucchero. Per meringhe colorate usa coloranti in polvere o gel.</div>
+  </section>
+
+  <!-- 14 MERINGA ITALIANA -->
+  <section class="page" data-folio="14">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Meringa base 10</div>
+        <h2>Meringa italiana</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Cotta e stabile: base di mousse, buttercream e decorazioni.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>350 g</dd></div>
+          <div><dt>Tempo</dt><dd>20 min</dd></div>
+          <div><dt>Difficoltà</dt><dd>Intermedia</dd></div>
+          <div><dt>Temp. sciroppo</dt><dd>121 °C</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Albumi</span><span class="qty">100 g</span></li>
+          <li><span>Zucchero</span><span class="qty">200 g</span></li>
+          <li><span>Acqua</span><span class="qty">50 g</span></li>
+          <li><span>Sale</span><span class="qty">1 g</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Cuoci zucchero e acqua fino a 121 °C.</li>
+          <li>Quando lo sciroppo è a 110 °C, inizia a montare gli albumi.</li>
+          <li>Versa lo sciroppo a filo sugli albumi montati.</li>
+          <li>Continua fino a raffreddamento completo.</li>
+          <li>Usa subito in mousse o creme.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Sicurezza:</strong> lo sciroppo a 121 °C pastorizza gli albumi. Non versarlo sul fondo fermo della ciotola: punta verso la parete interna.</div>
+  </section>
+
+  <!-- 15 FRANGIPANE -->
+  <section class="page" data-folio="15">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Farcitura base 11</div>
+        <h2>Frangipane</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Crema di mandorle per crostate e galette des rois.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>500 g</dd></div>
+          <div><dt>Tempo</dt><dd>15 min</dd></div>
+          <div><dt>Difficoltà</dt><dd>Base</dd></div>
+          <div><dt>Cottura</dt><dd>170 °C / 25–35 min</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti</h3>
+        <ul class="ingredients">
+          <li><span>Burro pomata</span><span class="qty">100 g</span></li>
+          <li><span>Zucchero</span><span class="qty">100 g</span></li>
+          <li><span>Uova</span><span class="qty">100 g</span></li>
+          <li><span>Farina di mandorle</span><span class="qty">100 g</span></li>
+          <li><span>Farina 00</span><span class="qty">20 g</span></li>
+          <li><span>Rum o vaniglia</span><span class="qty">q.b.</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Monta burro e zucchero fino a crema chiara.</li>
+          <li>Inserisci le uova una alla volta.</li>
+          <li>Aggiungi farina di mandorle e farina 00.</li>
+          <li>Aromatizza e riposa 30 minuti in frigo.</li>
+          <li>Farcisci fondi di frolla/sfoglia e cuoci dorata.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Upgrade:</strong> sostituisci 20–30% di mandorle con nocciole o pistacchi tostati e macinati.</div>
+  </section>
+
+  <!-- 16 SCIROPPO E BAGNA -->
+  <section class="page" data-folio="16">
+    <div class="recipe-head">
+      <div>
+        <div class="kicker">Tecnica base 12</div>
+        <h2>Sciroppo e bagna</h2>
+        <p style="color:var(--muted);margin:8px 0 0;">Per inumidire pan di Spagna e bilanciare dolcezza.</p>
+      </div>
+      <div class="facts">
+        <dl>
+          <div><dt>Resa</dt><dd>400 g</dd></div>
+          <div><dt>Tempo</dt><dd>10 min</dd></div>
+          <div><dt>Difficoltà</dt><dd>Base</dd></div>
+          <div><dt>Conservazione</dt><dd>7 giorni in frigo</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Ingredienti sciroppo 30°B</h3>
+        <ul class="ingredients">
+          <li><span>Acqua</span><span class="qty">250 g</span></li>
+          <li><span>Zucchero</span><span class="qty">150 g</span></li>
+          <li><span>Bacca vaniglia / scorza</span><span class="qty">q.b.</span></li>
+        </ul>
+        <h3 style="margin-top:14px;">Per bagna alcolica</h3>
+        <ul class="ingredients">
+          <li><span>Sciroppo raffreddato</span><span class="qty">200 g</span></li>
+          <li><span>Rum / Grand Marnier / caffè</span><span class="qty">30–50 g</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Procedimento</h3>
+        <ol class="steps">
+          <li>Porta acqua e zucchero a bollore fino a dissoluzione completa.</li>
+          <li>Aggiungi aromi e lascia raffreddare.</li>
+          <li>Unisci l’alcol o il caffè a freddo.</li>
+          <li>Imbagni i dischi con pennello o spray in modo uniforme.</li>
+          <li>Non eccedere: la base deve risultare umida, non zuppa.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><strong>Dosaggio guida:</strong> 30–40 g di bagna per disco Ø 18–20 cm, secondo densità della base.</div>
+  </section>
+
+  <!-- 17 TABELLE -->
+  <section class="page" data-folio="17">
+    <div class="kicker">Appendice</div>
+    <h2 style="font-size:28pt;margin-top:8px;">Tabelle rapide</h2>
+    <hr class="rule" />
+    <div class="two-col">
+      <div class="panel">
+        <h3>Conservazione</h3>
+        <ul class="ingredients">
+          <li><span>Frolla / brisée cruda</span><span class="qty">3 gg frigo / 30 gg freezer</span></li>
+          <li><span>Bigné cotti vuoti</span><span class="qty">2 gg chiusi / 20 gg freezer</span></li>
+          <li><span>Pan di Spagna</span><span class="qty">2 gg / 30 gg freezer</span></li>
+          <li><span>Pasticcera</span><span class="qty">48 h frigo</span></li>
+          <li><span>Ganache</span><span class="qty">4–5 gg frigo</span></li>
+          <li><span>Meringhe asciutte</span><span class="qty">10–14 gg scatola chiusa</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Conversioni utili</h3>
+        <ul class="ingredients">
+          <li><span>1 uovo medio</span><span class="qty">≈ 50 g sgusciato</span></li>
+          <li><span>1 tuorlo</span><span class="qty">≈ 20 g</span></li>
+          <li><span>1 albume</span><span class="qty">≈ 30 g</span></li>
+          <li><span>Burro pomata</span><span class="qty">18–20 °C</span></li>
+          <li><span>Cioccolato fluido</span><span class="qty">40–45 °C</span></li>
+          <li><span>Forno ventilato</span><span class="qty">−10 °C vs statico</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="meta-box" style="margin-top:18px;">
+      <strong>Checklist qualità:</strong> peso corretto · temperatura ingredienti · cottura verificata · raffreddamento rapido · etichetta con data.
+    </div>
+    <div class="license" style="margin-top:18px;">
+      <h3 style="margin-bottom:6px;">Pagina brand (personalizza)</h3>
+      <p style="margin:0;">Inserisci qui logo, sito, Instagram e policy di rimborso prima di caricare il PDF sullo store.</p>
+    </div>
+  </section>
+
+  <!-- 18 CHIUSURA -->
+  <section class="page" data-folio="18">
+    <div class="kicker">Chiusura</div>
+    <h2 style="font-size:34pt;margin-top:10px;">Le basi fatte bene<br/>valgono più di mille ricette.</h2>
+    <hr class="rule" />
+    <p>Con queste 12 preparazioni puoi costruire crostate, monoporzioni, éclairs, torte farcite e dessert da vetrina. Domina la base, poi inventa la firma.</p>
+    <div class="grid-3">
+      <div class="card"><h3>Prossimo passo</h3><p>Aggiungi il tuo logo in copertina e pubblicalo come prodotto digitale.</p></div>
+      <div class="card"><h3>Bundle idea</h3><p>Abbinalo a un pack di etichette HACCP o a una checklist mise en place.</p></div>
+      <div class="card"><h3>Upgrade</h3><p>Crea il Volume 2: basi al cioccolato, mousse e glaze a specchio.</p></div>
+    </div>
+    <div style="margin-top:40px; padding-top:18px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:20px;">
+      <div>
+        <div class="kicker">Atelier Dolce Base</div>
+        <strong>Basi di Pasticceria</strong>
+      </div>
+      <div style="text-align:right;color:var(--muted);">
+        Edizione digitale 2026<br />
+        Formato A4 · 18 pagine
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

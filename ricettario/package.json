@@ -1,0 +1,16 @@
+{
+  "name": "ricettario",
+  "version": "1.0.0",
+  "description": "Prodotto pronto alla vendita: ricettario di pasticceria con **solo le basi**, già impaginato in A4.",
+  "main": "index.js",
+  "scripts": {
+    "pdf": "node generate-pdf.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.63.0"
+  },
+  "type": "module"
+}
